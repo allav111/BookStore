@@ -1,0 +1,56 @@
+@model BookStore.Models.OrderItem
+
+@{
+    ViewData["Title"] = "Видалити позицію";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">Видалення позиції замовлення</h1>
+        <p class="text-muted">Перевірте інформацію перед видаленням</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <div class="alert alert-warning">
+                Після видалення книги її кількість буде повернута на склад.
+            </div>
+
+            <dl class="row">
+                <dt class="col-sm-4">Замовлення</dt>
+                <dd class="col-sm-8">№@Model.OrderId</dd>
+
+                <dt class="col-sm-4">Книга</dt>
+                <dd class="col-sm-8">@Model.Book?.Title</dd>
+
+                <dt class="col-sm-4">Кількість</dt>
+                <dd class="col-sm-8">@Model.Quantity шт.</dd>
+
+                <dt class="col-sm-4">Ціна за одиницю</dt>
+                <dd class="col-sm-8">@Model.UnitPrice.ToString("N2") грн</dd>
+
+                <dt class="col-sm-4">Загальна сума</dt>
+                <dd class="col-sm-8">
+                    @((Model.Quantity * Model.UnitPrice).ToString("N2")) грн
+                </dd>
+            </dl>
+
+            <form asp-action="Delete">
+                <input type="hidden" asp-for="Id" />
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-danger">
+                        Видалити позицію
+                    </button>
+
+                    <a asp-controller="Orders"
+                       asp-action="Details"
+                       asp-route-id="@Model.OrderId"
+                       class="btn btn-outline-secondary">
+                        Скасувати
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

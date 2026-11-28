@@ -1,0 +1,451 @@
+﻿@model IEnumerable<BookStore.Models.Book>
+
+@{
+    ViewData["Title"] = "Головна";
+
+    var popularBook = ViewBag.PopularBook as BookStore.Models.Book;
+    int popularBookSold = ViewBag.PopularBookSold ?? 0;
+}
+
+<style>
+    /* Головний банер */
+    .hero-section {
+        background: linear-gradient(120deg, #20283b, #45435c);
+        color: white;
+        border-radius: 22px;
+        padding: 55px 50px;
+        margin-bottom: 35px;
+        overflow: hidden;
+    }
+
+        .hero-section h1 {
+            font-size: 43px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .hero-section p {
+            color: #d9dce7;
+            font-size: 17px;
+            max-width: 550px;
+        }
+
+    .hero-btn {
+        background: white;
+        color: #252b3e;
+        padding: 13px 25px;
+        border-radius: 9px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: .2s;
+    }
+
+        .hero-btn:hover {
+            background: #e9e9ef;
+            color: #252b3e;
+            transform: translateY(-2px);
+        }
+
+    /* Картка популярної книги */
+    .hero-book-card {
+        background: rgba(255,255,255,0.10);
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 20px;
+        padding: 22px;
+        max-width: 280px;
+        margin: auto;
+        text-align: center;
+    }
+
+    .hero-book-image {
+        height: 250px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+        .hero-book-image img {
+            max-width: 100%;
+            max-height: 245px;
+            object-fit: contain;
+            border-radius: 5px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+    .hero-book-card h4 {
+        font-size: 19px;
+        font-weight: 700;
+        color: white;
+    }
+
+    .hero-book-card p {
+        font-size: 14px;
+        color: #d9dce7;
+        margin: 5px auto;
+    }
+
+    .hero-book-price {
+        font-size: 21px;
+        font-weight: 800;
+        color: white;
+    }
+
+    /* Статистика */
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 23px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        height: 100%;
+    }
+
+    .stat-number {
+        font-size: 30px;
+        font-weight: 800;
+        color: #343d59;
+    }
+
+    /* Картки книг */
+    .book-card {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+        height: 100%;
+        transition: transform .2s;
+    }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .book-cover {
+        height: 245px;
+        width: 100%;
+        background: #e9dfd2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+        .book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+    .book-cover-placeholder {
+        padding: 20px;
+        text-align: center;
+        font-size: 21px;
+        font-weight: 800;
+        color: #3c3540;
+    }
+
+    .section-title {
+        font-weight: 800;
+        color: #272c38;
+    }
+
+    .book-price {
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    /* Мобільна версія */
+    @@media (max-width: 768px) {
+        .hero-section {
+            padding: 35px 22px;
+        }
+
+            .hero-section h1 {
+                font-size: 32px;
+            }
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <!-- ГОЛОВНИЙ БАНЕР -->
+    <section class="hero-section">
+
+        <div class="row align-items-center">
+
+            <div class="col-lg-7">
+
+                <span class="badge bg-light text-dark mb-3">
+                    Твій простір історій
+                </span>
+
+                <h1>
+                    Знайди книгу,<br />
+                    яка змінить твій вечір
+                </h1>
+
+                <p class="mt-3 mb-4">
+                    Від захопливих трилерів до фантастичних світів.
+                    Відкривай нові історії та знаходь книги,
+                    до яких хочеться повертатися.
+                </p>
+
+                @if (popularBook != null)
+                {
+                    <div class="mb-3">
+                        <span class="badge bg-warning text-dark">
+                            ★ Найпопулярніша книга
+                        </span>
+                    </div>
+
+                    <h3 class="fw-bold mb-2">
+                        @popularBook.Title
+                    </h3>
+
+                    <p class="mb-3">
+                        Автор: @popularBook.Author?.FullName
+                    </p>
+
+                    <p class="mb-3">
+                        Продано примірників: @popularBookSold
+                    </p>
+
+                    <a asp-controller="Books"
+                       asp-action="Details"
+                       asp-route-id="@popularBook.Id"
+                       class="hero-btn">
+                        Переглянути книгу →
+                    </a>
+                }
+                else
+                {
+                    <p class="mb-3">
+                        Наші бестселери з'являться тут після перших продажів.
+                    </p>
+
+                    <a asp-controller="Books"
+                       asp-action="Index"
+                       class="hero-btn">
+                        Перейти до каталогу →
+                    </a>
+                }
+
+            </div>
+
+            <div class="col-lg-5 mt-4 mt-lg-0">
+
+                @if (popularBook != null)
+                {
+                    <div class="hero-book-card">
+
+                        <div class="hero-book-image">
+
+                            @if (!string.IsNullOrWhiteSpace(popularBook.ImagePath))
+                            {
+                                <img src="@Url.Content(popularBook.ImagePath)"
+                                     alt="Обкладинка @popularBook.Title" />
+                            }
+                            else
+                            {
+                                <div style="font-size:90px;">
+                                    📚
+                                </div>
+                            }
+
+                        </div>
+
+                        <h4>@popularBook.Title</h4>
+
+                        <p>@popularBook.Author?.FullName</p>
+
+                        <div class="hero-book-price mt-2">
+                            @popularBook.Price.ToString("N2") грн
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center" style="font-size:120px;">
+                        📚
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- СТАТИСТИКА КНИГАРНІ -->
+    <h2 class="section-title mb-3">
+        Наша книгарня
+    </h2>
+
+    <div class="row g-3 mb-5">
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="text-muted">Книг у каталозі</div>
+                <div class="stat-number">@ViewBag.BookCount</div>
+                <small class="text-muted">Доступний асортимент</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="text-muted">Авторів</div>
+                <div class="stat-number">@ViewBag.AuthorCount</div>
+                <small class="text-muted">Улюблені письменники</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="text-muted">Категорій</div>
+                <div class="stat-number">@ViewBag.CategoryCount</div>
+                <small class="text-muted">Жанри на будь-який смак</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="text-muted">Примірників на складі</div>
+                <div class="stat-number">@ViewBag.StockCount</div>
+                <small class="text-muted">Загальний запас книг</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- НОВИНКИ КАТАЛОГУ -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="section-title mb-1">
+                Новинки каталогу
+            </h2>
+
+            <p class="text-muted mb-0">
+                Останні додані книги нашої книгарні
+            </p>
+        </div>
+
+        <a asp-controller="Books"
+           asp-action="Index"
+           class="btn btn-outline-dark">
+            Усі книги →
+        </a>
+
+    </div>
+
+    <div class="row g-4 mb-5">
+
+        @foreach (var book in Model)
+        {
+            <div class="col-sm-6 col-lg-4 col-xl-2">
+
+                <div class="card book-card">
+
+                    <!-- ОБКЛАДИНКА -->
+                    <div class="book-cover">
+
+                        @if (!string.IsNullOrWhiteSpace(book.ImagePath))
+                        {
+                            <img src="@Url.Content(book.ImagePath)"
+                                 alt="Обкладинка книги @book.Title" />
+                        }
+                        else
+                        {
+                            <div class="book-cover-placeholder">
+                                @book.Title
+                            </div>
+                        }
+
+                    </div>
+
+                    <div class="card-body d-flex flex-column">
+
+                        <h6 class="fw-bold">
+                            @book.Title
+                        </h6>
+
+                        <p class="text-muted small mb-2">
+                            @book.Author?.FullName
+                        </p>
+
+                        <p class="small text-muted">
+                            @book.Category?.Name
+                        </p>
+
+                        <div class="d-flex justify-content-between align-items-center mt-auto pt-2">
+
+                            <strong class="book-price">
+                                @book.Price.ToString("N2") грн
+                            </strong>
+
+                            @if (book.Stock > 0)
+                            {
+                                <span class="badge bg-success">
+                                    Є в наявності
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">
+                                    Немає
+                                </span>
+                            }
+
+                        </div>
+
+                        <a asp-controller="Books"
+                           asp-action="Details"
+                           asp-route-id="@book.Id"
+                           class="btn btn-outline-dark btn-sm w-100 mt-3">
+                            Детальніше
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="col-12 text-center py-5">
+                <h5>Каталог поки порожній</h5>
+
+                <p class="text-muted">
+                    Додайте перші книги, щоб вони з'явилися тут.
+                </p>
+            </div>
+        }
+
+    </div>
+
+    <!-- НИЖНІЙ БЛОК -->
+    <section class="text-center py-5"
+             style="background:#f3f3f6; border-radius:18px;">
+
+        <h2 class="section-title">
+            Історія починається з однієї книги
+        </h2>
+
+        <p class="text-muted mt-3">
+            Обирай свій наступний літературний світ разом із BookStore.
+        </p>
+
+        <a asp-controller="Books"
+           asp-action="Index"
+           class="btn btn-dark mt-2 px-4">
+            Переглянути каталог
+        </a>
+
+    </section>
+
+</div>

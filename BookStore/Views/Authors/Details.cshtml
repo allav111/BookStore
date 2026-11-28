@@ -1,0 +1,59 @@
+@model BookStore.Models.Author
+
+@{
+    ViewData["Title"] = "Інформація про автора";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">Інформація про автора</h1>
+        <p class="text-muted">Дані автора та його книги в каталозі</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h3 class="mb-4">@Model.FullName</h3>
+
+            <dl class="row">
+                <dt class="col-sm-4">Ідентифікатор</dt>
+                <dd class="col-sm-8">@Model.Id</dd>
+
+                <dt class="col-sm-4">Ім'я та прізвище</dt>
+                <dd class="col-sm-8">@Model.FullName</dd>
+
+                <dt class="col-sm-4">Країна</dt>
+                <dd class="col-sm-8">@(Model.Country ?? "Не вказано")</dd>
+
+                <dt class="col-sm-4">Кількість книг</dt>
+                <dd class="col-sm-8">@(Model.Books?.Count ?? 0)</dd>
+            </dl>
+
+            <h5 class="mt-4 mb-3">Книги автора</h5>
+
+            @if (Model.Books != null && Model.Books.Any())
+            {
+                <ul class="list-group mb-4">
+                    @foreach (var book in Model.Books)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>@book.Title</span>
+                            <span>@book.Price.ToString("N2") грн</span>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted">У каталозі поки немає книг цього автора.</p>
+            }
+
+            <div class="d-flex gap-2 mt-4">
+                <a asp-action="Edit" asp-route-id="@Model.Id"
+                   class="btn btn-primary">Редагувати</a>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">До списку авторів</a>
+            </div>
+        </div>
+    </div>
+</div>

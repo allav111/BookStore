@@ -1,0 +1,441 @@
+@model IEnumerable<BookStore.Models.Book>
+
+@{
+    ViewData["Title"] = "Каталог книг";
+}
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h1 class="fw-bold">Каталог книг</h1>
+            <p class="text-muted mb-0">
+                Відкрийте для себе книги нашої книгарні
+            </p>
+        </div>
+
+        
+        <div class="d-flex gap-2">
+
+            <a asp-controller="Cart"
+               asp-action="Index"
+               class="btn btn-outline-dark px-4 py-2">
+                🛒 Кошик
+            </a>
+
+            <a asp-action="Create"
+               class="btn btn-dark px-4 py-2">
+                + Додати книгу
+            </a>
+
+        </div>
+
+
+    </div>
+
+    <!-- Повідомлення -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- ФІЛЬТРИ -->
+    <div class="filter-card mb-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h5 class="fw-bold mb-0">
+                Пошук та фільтри
+            </h5>
+
+            <span class="text-muted small">
+                Знайдено книг: @ViewBag.ResultCount
+            </span>
+
+        </div>
+
+        <form asp-controller="Books"
+              asp-action="Index"
+              method="get">
+
+            <div class="row g-3">
+
+                <!-- Пошук -->
+                <div class="col-lg-4 col-md-6">
+
+                    <label class="filter-label">
+                        Назва книги або автор
+                    </label>
+
+                    <input type="text"
+                           name="searchString"
+                           value="@ViewBag.SearchString"
+                           class="form-control"
+                           placeholder="Введіть назву або автора..." />
+
+                </div>
+
+                <!-- Автор -->
+                <div class="col-lg-2 col-md-6">
+
+                    <label class="filter-label">
+                        Автор
+                    </label>
+
+                    <select name="authorId"
+                            class="form-select"
+                            asp-items="ViewBag.Authors">
+
+                        <option value="">Усі автори</option>
+
+                    </select>
+
+                </div>
+
+                <!-- Категорія -->
+                <div class="col-lg-2 col-md-6">
+
+                    <label class="filter-label">
+                        Категорія
+                    </label>
+
+                    <select name="categoryId"
+                            class="form-select"
+                            asp-items="ViewBag.Categories">
+
+                        <option value="">Усі категорії</option>
+
+                    </select>
+
+                </div>
+
+                <!-- Ціна від -->
+                <div class="col-lg-2 col-md-6">
+
+                    <label class="filter-label">
+                        Ціна від, грн
+                    </label>
+
+                    <input type="number"
+                           name="minPrice"
+                           value="@ViewBag.MinPrice"
+                           min="0"
+                           step="0.01"
+                           class="form-control"
+                           placeholder="Від" />
+
+                </div>
+
+                <!-- Ціна до -->
+                <div class="col-lg-2 col-md-6">
+
+                    <label class="filter-label">
+                        Ціна до, грн
+                    </label>
+
+                    <input type="number"
+                           name="maxPrice"
+                           value="@ViewBag.MaxPrice"
+                           min="0"
+                           step="0.01"
+                           class="form-control"
+                           placeholder="До" />
+
+                </div>
+
+            </div>
+            
+            <!-- Сортування -->
+            <div class="row mt-3">
+                <div class="col-lg-4 col-md-6">
+
+                    <label class="filter-label">
+                        Сортувати книги
+                    </label>
+
+                    <select name="sortOrder"
+                            class="form-select"
+                            asp-items="ViewBag.SortOrders">
+                    </select>
+
+                </div>
+            </div>
+
+            <!-- Кнопки фільтрів -->
+            <div class="d-flex flex-wrap gap-2 mt-3">
+
+                <button type="submit" class="btn btn-dark px-4">
+                    Знайти книги
+                </button>
+
+                <a asp-controller="Books"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary px-4">
+                    Скинути фільтри
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- КАРТКИ КНИГ -->
+    <div class="row g-4">
+
+        @foreach (var item in Model)
+        {
+            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+
+                <div class="card h-100 border-0 shadow-sm book-card">
+
+                    <!-- Обкладинка -->
+                    <div class="book-cover">
+
+                        @if (!string.IsNullOrEmpty(item.ImagePath))
+                        {
+                            <img src="@item.ImagePath"
+                                 alt="@item.Title"
+                                 loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="book-placeholder">
+                                <span>@item.Title</span>
+                            </div>
+                        }
+
+                    </div>
+
+                    <div class="card-body d-flex flex-column p-3">
+
+                        <h6 class="fw-bold mb-2">
+                            @item.Title
+                        </h6>
+
+                        <p class="text-muted small mb-2">
+                            @item.Author?.FullName
+                        </p>
+
+                        <p class="text-muted small mb-3">
+                            @item.Category?.Name
+                        </p>
+
+                        <div class="mt-auto">
+
+                            <div class="d-flex justify-content-between align-items-center mb-3 gap-1">
+
+                                <span class="fw-bold">
+                                    @item.Price.ToString("N2") грн
+                                </span>
+
+                                @if (item.Stock > 0)
+                                {
+                                    <span class="badge bg-success">
+                                        Є в наявності
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">
+                                        Немає
+                                    </span>
+                                }
+
+                            </div>
+
+                            <a asp-action="Details"
+                               asp-route-id="@item.Id"
+                               class="btn btn-outline-dark w-100 mb-2">
+                                Детальніше
+                            </a>
+                            
+                            @if (item.Stock > 0)
+                            {
+                                <form asp-controller="Cart"
+                                      asp-action="Add"
+                                      method="post"
+                                      class="mb-2">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="bookId"
+                                           value="@item.Id" />
+
+                                    <input type="hidden"
+                                           name="quantity"
+                                           value="1" />
+
+                                    <input type="hidden"
+                                           name="returnUrl"
+                                           value="@Url.Action("Index", "Books")" />
+
+                                    <button type="submit"
+                                            class="btn btn-dark w-100">
+                                        🛒 Додати до кошика
+                                    </button>
+
+                                </form>
+                            }
+                            else
+                            {
+                                <button class="btn btn-secondary w-100 mb-2" disabled>
+                                    Немає в наявності
+                                </button>
+                            }
+
+
+                            <div class="d-flex gap-2">
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-primary flex-fill">
+                                    Змінити
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-danger flex-fill">
+                                    Видалити
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    <!-- Якщо книг немає -->
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+
+            <div style="font-size: 55px;">📚</div>
+
+            <h4 class="mt-3">
+                Книг не знайдено
+            </h4>
+
+            <p class="text-muted">
+                Спробуйте змінити параметри пошуку
+                або скинути фільтри.
+            </p>
+
+            <a asp-action="Index" class="btn btn-dark">
+                Показати всі книги
+            </a>
+
+        </div>
+    }
+
+</div>
+
+<style>
+
+    /* Фільтри */
+    .filter-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+    }
+
+    .filter-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 7px;
+        color: #343a40;
+    }
+
+    .filter-card .form-control,
+    .filter-card .form-select {
+        min-height: 43px;
+        border-radius: 9px;
+    }
+
+    /* Картки книг */
+    .book-card {
+        border-radius: 18px;
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.12) !important;
+        }
+
+    /* Обкладинки */
+    .book-cover {
+        height: 290px;
+        background: #eae0d4;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .book-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        text-align: center;
+        color: #403943;
+        font-size: 19px;
+        font-weight: 800;
+    }
+
+    .book-card .card-body {
+        min-height: 235px;
+    }
+
+    /* Мобільна версія */
+    @@media (max-width: 576px) {
+
+        .book-cover {
+            height: 200px;
+        }
+
+        .book-card .card-body {
+            min-height: 230px;
+            padding: 10px !important;
+        }
+
+        .filter-card {
+            padding: 15px;
+        }
+    }
+
+</style>

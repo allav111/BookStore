@@ -1,0 +1,128 @@
+@model BookStore.Models.Order
+
+@{
+    ViewData["Title"] = "Інформація про замовлення";
+
+    var total = Model.OrderItems?.Sum(
+        item => item.Quantity * item.UnitPrice) ?? 0;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold">Замовлення №@Model.Id</h1>
+            <p class="text-muted">Детальна інформація про замовлення</p>
+        </div>
+
+        <a asp-controller="Orders" asp-action="Index"
+           class="btn btn-outline-secondary">
+            Назад
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="mb-3">Основна інформація</h5>
+
+            <dl class="row">
+                <dt class="col-sm-4">Номер замовлення</dt>
+                <dd class="col-sm-8">#@Model.Id</dd>
+
+                <dt class="col-sm-4">Покупець</dt>
+                <dd class="col-sm-8">@Model.Customer?.FullName</dd>
+
+                <dt class="col-sm-4">Електронна пошта</dt>
+                <dd class="col-sm-8">@Model.Customer?.Email</dd>
+
+                <dt class="col-sm-4">Дата оформлення</dt>
+                <dd class="col-sm-8">
+                    @Model.OrderDate.ToString("dd.MM.yyyy HH:mm")
+                </dd>
+
+                <dt class="col-sm-4">Статус</dt>
+                <dd class="col-sm-8">
+                    <span class="badge bg-primary">@Model.Status</span>
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5>Книги у замовленні</h5>
+
+                <a asp-controller="OrderItems"
+                   asp-action="Create"
+                   asp-route-orderId="@Model.Id"
+                   class="btn btn-primary">
+                    + Додати книгу
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Назва книги</th>
+                            <th>Ціна за одиницю</th>
+                            <th>Кількість</th>
+                            <th>Сума</th>
+                            <th>Дії</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.OrderItems != null && Model.OrderItems.Any())
+                        {
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>@item.Book?.Title</td>
+                                    <td>@item.UnitPrice.ToString("N2") грн</td>
+                                    <td>@item.Quantity</td>
+                                    <td>
+                                        @((item.Quantity * item.UnitPrice).ToString("N2")) грн
+                                    </td>
+                                    <td>
+                                        <a asp-controller="OrderItems"
+                                           asp-action="Delete"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-danger">
+                                            Видалити
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    У замовленні поки немає книг.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end">
+                                Загальна сума:
+                            </th>
+                            <th colspan="2">
+                                @total.ToString("N2") грн
+                            </th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,111 @@
+﻿@model BookStore.Models.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Оформлення замовлення";
+}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h1 class="fw-bold">Оформлення замовлення</h1>
+        <p class="text-muted">
+            Заповніть контактні дані для оформлення покупки
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-7">
+
+            <div class="card border-0 shadow-sm rounded-4">
+
+                <div class="card-body p-4">
+
+                    <form asp-action="Checkout" method="post">
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label asp-for="FullName"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="FullName"
+                                   class="form-control"
+                                   placeholder="Наприклад, Іван Петренко" />
+
+                            <span asp-validation-for="FullName"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label asp-for="Email"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="Email"
+                                   type="email"
+                                   class="form-control"
+                                   placeholder="example@email.com" />
+
+                            <span asp-validation-for="Email"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label asp-for="Phone"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="Phone"
+                                   class="form-control"
+                                   placeholder="+380..." />
+
+                            <span asp-validation-for="Phone"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="alert alert-light border">
+                            <strong>Зверніть увагу:</strong>
+                            після підтвердження буде створено замовлення
+                            зі статусом «Нове».
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-dark btn-lg w-100">
+                            Підтвердити замовлення
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary w-100 mt-2">
+                            Повернутися до кошика
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,64 @@
+@model BookStore.Models.Author
+
+@{
+    ViewData["Title"] = "Видалити автора";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">Видалення автора</h1>
+        <p class="text-muted">Перевірте інформацію перед видаленням</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            @if (Model.Books != null && Model.Books.Any())
+            {
+                <div class="alert alert-warning">
+                    У цього автора є книги в каталозі.
+                    Спочатку потрібно змінити автора цих книг або видалити їх.
+                    Видалення автора зараз недоступне.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-danger">
+                    Ви впевнені, що хочете видалити цього автора?
+                </div>
+            }
+
+            <h4 class="mb-3">@Model.FullName</h4>
+
+            <dl class="row">
+                <dt class="col-sm-4">Країна</dt>
+                <dd class="col-sm-8">@(Model.Country ?? "Не вказано")</dd>
+
+                <dt class="col-sm-4">Кількість книг</dt>
+                <dd class="col-sm-8">@(Model.Books?.Count ?? 0)</dd>
+            </dl>
+
+            @if (Model.Books == null || !Model.Books.Any())
+            {
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-danger">
+                            Так, видалити
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            Скасувати
+                        </a>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary mt-3">
+                    Повернутися до авторів
+                </a>
+            }
+        </div>
+    </div>
+</div>

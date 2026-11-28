@@ -1,0 +1,81 @@
+@model IEnumerable<BookStore.Models.Author>
+
+@{
+    ViewData["Title"] = "Автори";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold">Автори</h1>
+            <p class="text-muted">Керування авторами книжкового каталогу</p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            + Додати автора
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>№</th>
+                            <th>Ім'я та прізвище</th>
+                            <th>Країна</th>
+                            <th>Кількість книг</th>
+                            <th class="text-end">Дії</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var author in Model)
+                        {
+                            <tr>
+                                <td>@author.Id</td>
+                                <td class="fw-semibold">@author.FullName</td>
+                                <td>@(author.Country ?? "Не вказано")</td>
+                                <td>
+                                    <span class="badge bg-info text-dark">
+                                        @(author.Books?.Count ?? 0)
+                                    </span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="Details" asp-route-id="@author.Id"
+                                       class="btn btn-sm btn-outline-info">Перегляд</a>
+
+                                    <a asp-action="Edit" asp-route-id="@author.Id"
+                                       class="btn btn-sm btn-outline-primary">Редагувати</a>
+
+                                    <a asp-action="Delete" asp-route-id="@author.Id"
+                                       class="btn btn-sm btn-outline-danger">Видалити</a>
+                                </td>
+                            </tr>
+                        }
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-5">
+                                    Авторів поки немає. Додайте першого автора.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

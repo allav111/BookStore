@@ -1,0 +1,65 @@
+@model BookStore.Models.Category
+
+@{
+    ViewData["Title"] = "Інформація про категорію";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">Інформація про категорію</h1>
+        <p class="text-muted">Відомості про категорію та її книги</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h3 class="mb-4">@Model.Name</h3>
+
+            <dl class="row">
+                <dt class="col-sm-4">Ідентифікатор</dt>
+                <dd class="col-sm-8">@Model.Id</dd>
+
+                <dt class="col-sm-4">Назва категорії</dt>
+                <dd class="col-sm-8">@Model.Name</dd>
+
+                <dt class="col-sm-4">Опис</dt>
+                <dd class="col-sm-8">
+                    @(string.IsNullOrWhiteSpace(Model.Description)
+                        ? "Опис відсутній"
+                        : Model.Description)
+                </dd>
+
+                <dt class="col-sm-4">Кількість книг</dt>
+                <dd class="col-sm-8">@(Model.Books?.Count ?? 0)</dd>
+            </dl>
+
+            <h5 class="mt-4 mb-3">Книги цієї категорії</h5>
+
+            @if (Model.Books != null && Model.Books.Any())
+            {
+                <div class="list-group mb-4">
+                    @foreach (var book in Model.Books)
+                    {
+                        <div class="list-group-item d-flex justify-content-between">
+                            <span>@book.Title</span>
+                            <span>@book.Price.ToString("N2") грн</span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">
+                    У цій категорії поки немає книг.
+                </p>
+            }
+
+            <div class="d-flex gap-2 mt-4">
+                <a asp-action="Edit" asp-route-id="@Model.Id"
+                   class="btn btn-primary">Редагувати</a>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">До категорій</a>
+            </div>
+        </div>
+    </div>
+</div>

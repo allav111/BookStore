@@ -1,0 +1,85 @@
+@model IEnumerable<BookStore.Models.Category>
+
+@{
+    ViewData["Title"] = "Категорії";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold">Категорії книг</h1>
+            <p class="text-muted">Керування жанрами та напрямами літератури</p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            + Додати категорію
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>№</th>
+                            <th>Назва категорії</th>
+                            <th>Опис</th>
+                            <th>Кількість книг</th>
+                            <th class="text-end">Дії</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var category in Model)
+                        {
+                            <tr>
+                                <td>@category.Id</td>
+                                <td class="fw-semibold">@category.Name</td>
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(category.Description)
+                                        ? "Опис відсутній"
+                                        : category.Description)
+                                </td>
+                                <td>
+                                    <span class="badge bg-info text-dark">
+                                        @(category.Books?.Count ?? 0)
+                                    </span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="Details" asp-route-id="@category.Id"
+                                       class="btn btn-sm btn-outline-info">Перегляд</a>
+
+                                    <a asp-action="Edit" asp-route-id="@category.Id"
+                                       class="btn btn-sm btn-outline-primary">Редагувати</a>
+
+                                    <a asp-action="Delete" asp-route-id="@category.Id"
+                                       class="btn btn-sm btn-outline-danger">Видалити</a>
+                                </td>
+                            </tr>
+                        }
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-5">
+                                    Категорій поки немає. Додайте першу категорію.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

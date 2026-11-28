@@ -1,0 +1,67 @@
+@model BookStore.Models.Customer
+
+@{
+    ViewData["Title"] = "Видалити покупця";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">Видалення покупця</h1>
+        <p class="text-muted">Перевірте інформацію перед видаленням</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            @if (Model.Orders != null && Model.Orders.Any())
+            {
+                <div class="alert alert-warning">
+                    Цей покупець має оформлені замовлення.
+                    Видалення неможливе, поки за ним закріплені замовлення.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-danger">
+                    Ви впевнені, що хочете видалити цього покупця?
+                </div>
+            }
+
+            <h4 class="mb-3">@Model.FullName</h4>
+
+            <dl class="row">
+                <dt class="col-sm-4">Електронна пошта</dt>
+                <dd class="col-sm-8">@Model.Email</dd>
+
+                <dt class="col-sm-4">Телефон</dt>
+                <dd class="col-sm-8">@(Model.Phone ?? "Не вказано")</dd>
+
+                <dt class="col-sm-4">Кількість замовлень</dt>
+                <dd class="col-sm-8">@(Model.Orders?.Count ?? 0)</dd>
+            </dl>
+
+            @if (Model.Orders == null || !Model.Orders.Any())
+            {
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-danger">
+                            Так, видалити
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            Скасувати
+                        </a>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary mt-3">
+                    Повернутися до покупців
+                </a>
+            }
+        </div>
+    </div>
+</div>

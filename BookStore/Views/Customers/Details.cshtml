@@ -1,0 +1,64 @@
+@model BookStore.Models.Customer
+
+@{
+    ViewData["Title"] = "Інформація про покупця";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">Інформація про покупця</h1>
+        <p class="text-muted">Контактні дані та історія замовлень клієнта</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h3 class="mb-4">@Model.FullName</h3>
+
+            <dl class="row">
+                <dt class="col-sm-4">Ідентифікатор</dt>
+                <dd class="col-sm-8">@Model.Id</dd>
+
+                <dt class="col-sm-4">Ім'я та прізвище</dt>
+                <dd class="col-sm-8">@Model.FullName</dd>
+
+                <dt class="col-sm-4">Електронна пошта</dt>
+                <dd class="col-sm-8">@Model.Email</dd>
+
+                <dt class="col-sm-4">Телефон</dt>
+                <dd class="col-sm-8">@(Model.Phone ?? "Не вказано")</dd>
+
+                <dt class="col-sm-4">Кількість замовлень</dt>
+                <dd class="col-sm-8">@(Model.Orders?.Count ?? 0)</dd>
+            </dl>
+
+            <h5 class="mt-4 mb-3">Історія замовлень</h5>
+
+            @if (Model.Orders != null && Model.Orders.Any())
+            {
+                <div class="list-group mb-4">
+                    @foreach (var order in Model.Orders)
+                    {
+                        <div class="list-group-item d-flex justify-content-between">
+                            <span>Замовлення №@order.Id</span>
+                            <span>@order.OrderDate.ToString("dd.MM.yyyy")</span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">
+                    Покупець ще не оформлював замовлень.
+                </p>
+            }
+
+            <div class="d-flex gap-2 mt-4">
+                <a asp-action="Edit" asp-route-id="@Model.Id"
+                   class="btn btn-primary">Редагувати</a>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">До списку покупців</a>
+            </div>
+        </div>
+    </div>
+</div>

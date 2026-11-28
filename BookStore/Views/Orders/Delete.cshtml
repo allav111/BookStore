@@ -1,0 +1,77 @@
+@model BookStore.Models.Order
+
+@{
+    ViewData["Title"] = "Видалити замовлення";
+
+    var total = Model.OrderItems?.Sum(
+        item => item.Quantity * item.UnitPrice) ?? 0;
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">Видалення замовлення №@Model.Id</h1>
+        <p class="text-muted">Перевірте інформацію перед видаленням</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            @if (Model.OrderItems != null && Model.OrderItems.Any())
+            {
+                <div class="alert alert-warning">
+                    У замовленні є книги.
+                    Спочатку видаліть усі позиції замовлення.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-danger">
+                    Ви впевнені, що хочете видалити це замовлення?
+                </div>
+            }
+
+            <dl class="row">
+                <dt class="col-sm-4">Номер замовлення</dt>
+                <dd class="col-sm-8">#@Model.Id</dd>
+
+                <dt class="col-sm-4">Покупець</dt>
+                <dd class="col-sm-8">@(Model.Customer?.FullName ?? "Не вказано")</dd>
+
+                <dt class="col-sm-4">Дата</dt>
+                <dd class="col-sm-8">@Model.OrderDate.ToString("dd.MM.yyyy HH:mm")</dd>
+
+                <dt class="col-sm-4">Статус</dt>
+                <dd class="col-sm-8">@Model.Status</dd>
+
+                <dt class="col-sm-4">Кількість позицій</dt>
+                <dd class="col-sm-8">@(Model.OrderItems?.Count ?? 0)</dd>
+
+                <dt class="col-sm-4">Сума</dt>
+                <dd class="col-sm-8">@total.ToString("N2") грн</dd>
+            </dl>
+
+            @if (Model.OrderItems == null || !Model.OrderItems.Any())
+            {
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-danger">
+                            Так, видалити
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            Скасувати
+                        </a>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary mt-3">
+                    Повернутися до замовлень
+                </a>
+            }
+        </div>
+    </div>
+</div>

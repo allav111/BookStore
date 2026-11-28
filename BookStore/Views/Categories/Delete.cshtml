@@ -1,0 +1,69 @@
+@model BookStore.Models.Category
+
+@{
+    ViewData["Title"] = "Видалити категорію";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">Видалення категорії</h1>
+        <p class="text-muted">Перевірте інформацію перед видаленням</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            @if (Model.Books != null && Model.Books.Any())
+            {
+                <div class="alert alert-warning">
+                    У цій категорії є книги.
+                    Спочатку змініть їхні категорії або видаліть книги.
+                    Видалення зараз недоступне.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-danger">
+                    Ви впевнені, що хочете видалити цю категорію?
+                </div>
+            }
+
+            <h4 class="mb-3">@Model.Name</h4>
+
+            <dl class="row">
+                <dt class="col-sm-4">Опис</dt>
+                <dd class="col-sm-8">
+                    @(string.IsNullOrWhiteSpace(Model.Description)
+                        ? "Опис відсутній"
+                        : Model.Description)
+                </dd>
+
+                <dt class="col-sm-4">Кількість книг</dt>
+                <dd class="col-sm-8">@(Model.Books?.Count ?? 0)</dd>
+            </dl>
+
+            @if (Model.Books == null || !Model.Books.Any())
+            {
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-danger">
+                            Так, видалити
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            Скасувати
+                        </a>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary mt-3">
+                    Повернутися до категорій
+                </a>
+            }
+        </div>
+    </div>
+</div>

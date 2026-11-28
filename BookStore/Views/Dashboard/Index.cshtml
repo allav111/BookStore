@@ -1,0 +1,398 @@
+﻿@model BookStore.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Аналітика книгарні";
+
+    var maxBookQuantity = Model.TopBooks.Any()
+        ? Model.TopBooks.Max(b => b.Quantity) : 1;
+
+    var maxCategoryRevenue = Model.CategorySales.Any()
+        ? (double)Model.CategorySales.Max(c => c.Revenue) : 1;
+
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("uk-UA");
+}
+
+<style>
+    .dashboard-card {
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        height: 100%;
+    }
+
+    .dashboard-card .card-body {
+        padding: 22px;
+    }
+
+    .dashboard-number {
+        font-size: 27px;
+        font-weight: 700;
+        margin-top: 10px;
+    }
+
+    .dashboard-label {
+        color: #777;
+        font-size: 14px;
+    }
+
+    .dashboard-section {
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        margin-bottom: 24px;
+    }
+
+    .dashboard-section .card-body {
+        padding: 24px;
+    }
+
+    .dashboard-section h4 {
+        font-weight: 700;
+        margin-bottom: 22px;
+    }
+
+    .progress {
+        height: 9px;
+        border-radius: 10px;
+        background: #edf0f5;
+    }
+
+    .progress-bar {
+        border-radius: 10px;
+    }
+
+    .table th {
+        background: #f7f8fa;
+        white-space: nowrap;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h1 class="fw-bold">Аналітика книгарні</h1>
+        <p class="text-muted">
+            Загальна статистика, продажі та стан книжкового складу
+        </p>
+    </div>
+
+    <!-- ОСНОВНІ ПОКАЗНИКИ -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="dashboard-label">Виручка</div>
+                    <div class="dashboard-number text-success">
+                        @Model.TotalRevenue.ToString("N2", culture) грн
+                    </div>
+                    <small class="text-muted">
+                        Оплачені замовлення
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="dashboard-label">Усього замовлень</div>
+                    <div class="dashboard-number text-primary">
+                        @Model.TotalOrders
+                    </div>
+                    <small class="text-muted">
+                        Усі статуси
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="dashboard-label">Продано примірників</div>
+                    <div class="dashboard-number text-info">
+                        @Model.TotalSoldCopies
+                    </div>
+                    <small class="text-muted">
+                        Без скасованих замовлень
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="dashboard-label">Покупці</div>
+                    <div class="dashboard-number text-primary">
+                        @Model.TotalCustomers
+                    </div>
+                    <small class="text-muted">
+                        Зареєстровані клієнти
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6 col-md-6">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="dashboard-label">Книг на складі</div>
+                    <div class="dashboard-number">
+                        @Model.TotalBooksInStock
+                    </div>
+                    <small class="text-muted">
+                        Загальна кількість примірників
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6 col-md-6">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="dashboard-label">Потрібно поповнити</div>
+                    <div class="dashboard-number text-danger">
+                        @Model.LowStockCount
+                    </div>
+                    <small class="text-muted">
+                        Книги, яких залишилося 5 або менше
+                    </small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ПОПУЛЯРНІ КНИГИ -->
+
+    <div class="card dashboard-section">
+        <div class="card-body">
+
+            <h4>Найпопулярніші книги</h4>
+
+            @if (Model.TopBooks.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Назва книги</th>
+                                <th>Продано примірників</th>
+                                <th>Сума продажів</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int number = 1;
+                            }
+
+                            @foreach (var book in Model.TopBooks)
+                            {
+                                <tr>
+                                    <td>@number</td>
+                                    <td class="fw-semibold">@book.Title</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span>@book.Quantity</span>
+                                            <div class="progress flex-grow-1">
+                                                <div class="progress-bar bg-primary"
+                                                     style="width: @((book.Quantity * 100.0 / maxBookQuantity).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @book.Revenue.ToString("N2", culture) грн
+                                    </td>
+                                </tr>
+
+                                number++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">
+                    Поки немає оплачених продажів книг.
+                </p>
+            }
+
+        </div>
+    </div>
+
+    <!-- ПРОДАЖІ ЗА КАТЕГОРІЯМИ -->
+
+    <div class="card dashboard-section">
+        <div class="card-body">
+
+            <h4>Продажі за категоріями</h4>
+
+            @if (Model.CategorySales.Any())
+            {
+                @foreach (var category in Model.CategorySales)
+                {
+                    var width = (double)category.Revenue
+                        / maxCategoryRevenue * 100;
+
+                    <div class="mb-4">
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <strong>@category.CategoryName</strong>
+                            <span>
+                                @category.Revenue.ToString("N2", culture) грн
+                            </span>
+                        </div>
+
+                        <div class="progress">
+                            <div class="progress-bar bg-info"
+                                 style="width: @(width.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
+                            </div>
+                        </div>
+
+                        <small class="text-muted">
+                            Продано примірників: @category.Quantity
+                        </small>
+
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted">
+                    Даних про продажі поки немає.
+                </p>
+            }
+
+        </div>
+    </div>
+
+    <!-- НАЙАКТИВНІШІ ПОКУПЦІ -->
+
+    <div class="card dashboard-section">
+        <div class="card-body">
+
+            <h4>Найактивніші покупці</h4>
+
+            @if (Model.TopCustomers.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>№</th>
+                                <th>Покупець</th>
+                                <th>Кількість замовлень</th>
+                                <th>Придбано книг</th>
+                                <th>Сума покупок</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int customerNumber = 1;
+                            }
+
+                            @foreach (var customer in Model.TopCustomers)
+                            {
+                                <tr>
+                                    <td>@customerNumber</td>
+                                    <td class="fw-semibold">
+                                        @customer.FullName
+                                    </td>
+                                    <td>@customer.OrdersCount</td>
+                                    <td>@customer.BooksCount</td>
+                                    <td>
+                                        @customer.Revenue.ToString("N2", culture) грн
+                                    </td>
+                                </tr>
+
+                                customerNumber++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">
+                    Поки немає даних про покупки клієнтів.
+                </p>
+            }
+
+        </div>
+    </div>
+
+    <!-- МАЛІ ЗАЛИШКИ -->
+
+    <div class="card dashboard-section">
+        <div class="card-body">
+
+            <h4>Книги, які потрібно поповнити</h4>
+
+            @if (Model.LowStockBooks.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Назва книги</th>
+                                <th>Автор</th>
+                                <th>Категорія</th>
+                                <th>Ціна</th>
+                                <th>Залишок</th>
+                                <th>Стан</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var book in Model.LowStockBooks)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @book.Title
+                                    </td>
+                                    <td>@book.AuthorName</td>
+                                    <td>@book.CategoryName</td>
+                                    <td>
+                                        @book.Price.ToString("N2", culture) грн
+                                    </td>
+                                    <td>@book.Stock</td>
+                                    <td>
+                                        @if (book.Stock == 0)
+                                        {
+                                            <span class="badge bg-danger">
+                                                Немає на складі
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Мало на складі
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-success mb-0">
+                    Усі книги мають достатній складський залишок!
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>

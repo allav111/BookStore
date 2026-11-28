@@ -1,0 +1,69 @@
+@model BookStore.Models.OrderItem
+
+@{
+    ViewData["Title"] = "Додати книгу до замовлення";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold">Додавання книги до замовлення</h1>
+        <p class="text-muted">@ViewBag.OrderInfo</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="Create">
+                <input type="hidden" asp-for="OrderId" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="BookId" class="form-label">Оберіть книгу</label>
+
+                    <select asp-for="BookId"
+                            class="form-select"
+                            asp-items="ViewBag.BookId">
+                        <option value="">Оберіть книгу зі списку</option>
+                    </select>
+
+                    <span asp-validation-for="BookId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Quantity" class="form-label"></label>
+
+                    <input asp-for="Quantity"
+                           type="number"
+                           min="1"
+                           class="form-control" />
+
+                    <span asp-validation-for="Quantity" class="text-danger"></span>
+                </div>
+
+                <div class="alert alert-info">
+                    Ціна книги буде автоматично взята з каталогу на момент додавання.
+                    Кількість на складі буде зменшена після збереження.
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Додати книгу
+                    </button>
+
+                    <a asp-controller="Orders"
+                       asp-action="Details"
+                       asp-route-id="@Model.OrderId"
+                       class="btn btn-outline-secondary">
+                        Назад до замовлення
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
